@@ -11,7 +11,7 @@
 可用 Git 时在目标之外取得 https://github.com/sjatsh/agent-maintainer 的干净副本，记录不可变提交号。只能读取网页时，从同一提交读取下方相对路径。对远程内容先检查再使用，禁止下载后直接管道执行。
 
 - 只有对话或只读权限时，使用 [FLOW](kit/FLOW.md)、[CARD](kit/CARD.md) 和 [PROJECT](kit/PROJECT.md) 在回复中生成可复制的项目说明、一次试跑结果和交接卡。说明没有持久化。
-- 可写时，依照 [ADAPTERS](ADAPTERS.md) 选择实际入口。审阅 install.py 与 kit/ 后，从工具目录执行 `python3 install.py "<目标绝对路径>" --entry auto`。核对预览再加 `--apply`。宿主明确时换用对应入口。没有 Python 时复制 kit/ 内容到目标 .maintainer/，按 ENTRY.md 追加一次，保留已有文字。禁止改全局配置、凭据、钩子、权限或其他工作区。
+- 可写时，依照 [ADAPTERS](ADAPTERS.md) 选择实际入口。审阅 install.py 与 kit/ 后，从工具目录执行 `python3 install.py "<目标绝对路径>" --entry auto`。核对预览再加 `--apply`。宿主明确时换用对应入口。没有 Python 时复制 kit/ 内容及根目录 LICENSE 到目标 .maintainer/，按 ENTRY.md 追加一次，保留已有文字。禁止改全局配置、凭据、钩子、权限或其他工作区。
 - 遇到冲突，保留原件，展示需要合并的差异。升级先比较来源版本及项目定制，逐项合并，禁止覆盖本地规则。安装器仅支持新增与同版本重跑。
 
 ## 3 · 适配与试跑
