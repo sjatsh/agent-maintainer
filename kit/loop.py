@@ -137,7 +137,9 @@ def invoke(argv, cwd, timeout, request=b""):
     check(isinstance(argv, list) and argv and all(isinstance(s, str) for s in argv),
           "commands must be nonempty argument arrays")
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=out, stderr=err,
+        env = os.environ.copy()
+        env.pop("MAINTAINER_GITHUB_TOKEN", None)
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=out, stderr=err, env=env,
                                 start_new_session=os.name == "posix")
         try:
             proc.communicate(request, timeout=timeout)

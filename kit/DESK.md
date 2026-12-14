@@ -156,6 +156,10 @@ Assignment, pause, resume, cancellation, development and acceptance show a previ
 4. Inspect `python3 .maintainer/loop.py --show TASK_ID` locally. Use a separate [approved job plan](RUNTIME.md#4-verify-and-review) to test that exact snapshot and collect review and retrospective evidence. Use a job-only plan while the source poller runs.
 5. The reviewer checks the complete local evidence, then privately confirms `/accept N`. This records an attestation. It leaves the working tree and remote untouched. Verify the current source again before any delivery.
 
+## Observe unattended delivery
+
+The [delivery worker](DELIVERY.md) handles existing GitHub PRs under its own policy. When the same project database is in use, `/health` includes the latest delivery stage and stored keeper observations. Inspect `keeper.py status --check` and `ship.py status` locally for pauses, deadlines and evidence. A local acceptance or chat command cannot start a remote merge or release.
+
 ## Stop, recover or extend
 
 Use Ctrl+C to stop each process. A running host and a supervisor are needed for unattended recovery. A last-seen timestamp cannot prove a process is alive. Stop all relevant processes before changing grants or plans. Restart them together. Running calls can finish with their original permissions.

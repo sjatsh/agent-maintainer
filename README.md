@@ -4,7 +4,7 @@ Give an assistant one link to set up a maintenance workflow in an existing proje
 
 > Set up https://github.com/sjatsh/agent-maintainer in this project. Read START.md first. Preserve existing rules, adapt the workflow, run a local trial and report the gaps. Leave scheduling and external writes off.
 
-**[Start here](START.md)** | [Single-file edition](PORTABLE.md) | [Host adapters](ADAPTERS.md) | [Run a loop](kit/RUNTIME.md) | [Manage agents from chat](kit/DESK.md) | [Field tests](FIELD-TESTS.md)
+**[Start here](START.md)** | [Single-file edition](PORTABLE.md) | [Host adapters](ADAPTERS.md) | [Run a loop](kit/RUNTIME.md) | [Manage agents from chat](kit/DESK.md) | [Unattended delivery](kit/DELIVERY.md) | [Field tests](FIELD-TESTS.md)
 
 ## What runs on its own?
 
@@ -15,8 +15,10 @@ Give an assistant one link to set up a maintenance workflow in an existing proje
 | Team desk | Telegram, Feishu and Lark share tickets, assignments, subscriptions and confirmations | Dedicated bot setup and permission to send replies are required |
 | Polling | Repeated public GitHub scans or a pinned local regression check | New reports enter INBOX |
 | Approved jobs | A proposed diff, baseline evidence, candidate checks, a separate review call and a retrospective | Inspect the exact diff before running candidate code. Delivery stays under project control |
+| GitHub delivery | Check an existing PR, merge the reviewed head, verify the merge and optionally publish a release | Preview until an authorized policy digest and publisher credential are supplied |
+| Supervision | Persistent health, deadlines, cooldowns and restart recovery for five independent workers | A running host is required. User service templates are available for macOS and Linux. |
 
-The optional Python runner has no third-party dependencies. Choose a trusted CLI or the included HTTPS adapter for DeepSeek and compatible endpoints. The same workflow fits Codex, Claude Code, OpenCode, ZCode, OpenClaw and custom harnesses. There is no hosted service, automatic merge, public reply or release. You can use the [plain-text workflow](kit/FLOW.md) without Git, a model API or Python.
+The optional Python runner has no third-party dependencies. Choose a trusted CLI or the included HTTPS adapter for DeepSeek and compatible endpoints. The same workflow fits Codex, Claude Code, OpenCode, ZCode, OpenClaw and custom harnesses. Installation leaves scheduling, chat replies, merges and releases off. You can use the [plain-text workflow](kit/FLOW.md) without Git, a model API or Python.
 
 ## Try it in a project
 
@@ -43,6 +45,12 @@ This scans one page per cycle. It records local cards without sending them to a 
 For continuous polling on a running host, use `--cycles 0 --interval 3600` after approving the schedule. For a managed service, configure the host to invoke a single cycle against persistent storage. Installing the kit does not enable a schedule.
 
 In [two public project trials](FIELD-TESTS.md), the runner collected a real feature request once across restarts and verified a multiplication fix against a failing Go regression. A maintainer supplied the regression case and inspected the candidate before execution.
+
+## Run unattended
+
+Use [the delivery guide](kit/DELIVERY.md) for an agent-neutral path from existing GitHub PRs to verified releases. Set the repository, permitted directories, author and reviewer IDs, required CI checks, volume limits and expiry in an external policy. Choose merge-only or merge-and-release. The host checks the actual merge parents and waits for CI on the resulting commit before tagging. An uncertain write is reconciled against GitHub before the next step.
+
+Try `python3 kit/ship.py example` to see the disabled example. For continuous operation, `keeper.py` runs bounded turns and saves retry state. It can render a launchd or systemd service without installing it. See [failure and restart tests](FIELD-TESTS.md#unattended-delivery-and-recovery) for what was exercised.
 
 ## Coordinate an agent team
 

@@ -18,6 +18,10 @@ Use these prompts with any host. For an executable local loop see RUNTIME.md. Fo
 
 > Inspect items completed, returned or blocked since the previous review. Group repeated fixes and missed checks by date and cause. Propose a regression test and cite evidence for any rule candidate. Stop if there is no new evidence. Never change global policy.
 
+## Optional delivery worker
+
+Use DELIVERY.md for policy-authorized GitHub PRs. A separate trusted process verifies the reviewed head, base, checks, merge parents and publication receipts. Keep its credential outside agent sessions. Use keeper.py for bounded turns with recovery. A text-only host records the next permitted action on the card.
+
 ## Operating limits
 
 Set a time zone, duration, invocation or spend budget and concurrency limit before scheduling. Use a single writer per item. Run a single turn per wake-up. Keep the cursor on failure. Bound retries, save partial work and reconcile prior effects after interruption.

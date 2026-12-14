@@ -2,6 +2,8 @@
 
 Use the installed copy from the project root. Start with one cycle. The default is one cycle, a 120-second timeout per command and a one-hour wait between cycles. Each cycle polls the configured sources, then runs at most one job stage or one classification. A check can run several commands. Logs are JSON lines on stdout. Read the source result even when the job stage says idle.
 
+For a supervised alternative to a single foreground loop, see [unattended delivery and supervision](DELIVERY.md). Run a source-only or job-only plan through `keeper.py` for persistent backoff, timeouts and health reporting. Remote merge and release have their own policy and process.
+
 ## 1. Collect reports
 
 Save a trusted local plan **outside** the project in a new file. This example only reads public GitHub data and updates the local queue.

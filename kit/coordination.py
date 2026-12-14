@@ -454,6 +454,19 @@ def route(db, cfg, e, person):
         for slot, at in db.execute("SELECT slot,updated FROM heartbeat ORDER BY slot"):
             lane = {1: "Sources", 2: "Jobs", 3: "Combined"}[slot]
             text.append(f"{lane} last seen {max(0, int(time.time()) - at)}s ago")
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "keeper" in tables:
+            for lane, state, deadline, failures in db.execute(
+                "SELECT lane,state,deadline,failures FROM keeper"
+            ):
+                health = "STALE" if time.time() > deadline else state
+                text.append(f"Keeper {lane} {health}, failures {failures}")
+        if "delivery" in tables:
+            result = db.execute(
+                "SELECT pr,state FROM delivery ORDER BY updated DESC,rowid DESC LIMIT 1"
+            ).fetchone()
+            if result:
+                text.append(f"Delivery PR #{result[0]} {result[1]}")
         return Reply("\n".join(text), MENU)
     if name in ("watch", "unwatch") and args == "queue":
         if name == "unwatch":

@@ -52,9 +52,9 @@ The latest candidate snapshot digest was `be446bd2765dda329e025d225b2f5594ffedf6
 - The retrospective copied a placeholder from its prompt into the lesson key. We removed the example, rejected that placeholder and excluded it from automatic proposals. A separate live call with the revised prompt returned `uint128-mul-missed-c0-overflow`. Use a project-defined lesson key to group related findings consistently.
 - The former prompt command had no durable heartbeat. The runner now records its latest cycle separately from the last successful poll. The status command also exposes unfinished attempts and unverified proposals.
 
-## What remains outside the runner
+## Scope of the original local trials
 
-Only the Codex adapter was tested with a live model. Chat Completions tests used simulated responses. Installation tests covered all four entry files. Automatic discovery outside Codex remains unverified. The portable instructions work as text. Actual discovery and execution depend on the host. The runner does not maintain a fleet, automatically authorize reports, repair arbitrary multi-file projects, merge changes, publish releases or verify a production rollout. A foreground loop needs a running host. A durable service requires a separately configured supervisor and a cost policy.
+Only the Codex adapter was tested with a live model. Chat Completions tests used simulated responses. Installation tests covered all four entry files. Automatic discovery outside Codex remains unverified. The portable instructions work as text. Actual discovery and execution depend on the host. The original local runner did not maintain a fleet, authorize reports, repair arbitrary multi-file projects, merge changes, publish releases or verify a production rollout. See the separate delivery tests below. A foreground loop needs a running host. A durable service requires a separately configured supervisor and a cost policy.
 
 ## Multi-agent handoffs
 
@@ -81,3 +81,22 @@ An earlier title-only classification received an uncertain second opinion. An op
 The original poller held the job lock even between source scans. We reproduced that contention on 8ba3eff with a local check. With separate source and job locks, a developer could claim work during polling. A second source poller was rejected on both versions. An early test harness also missed an interrupt in a background process. Repeating the trial with explicit signal handling let both pollers stop cleanly. This was a short concurrency test. It does not establish unattended uptime, delivery reliability or automatic releases.
 
 Run `python3 kit/desk.py demo` and `python3 -m unittest discover -s tests -v` to reproduce the offline checks. The approval test uses a tiny local file and scripted model results. It exercises proposal, candidate testing, code review, retrospective, a changed evidence record and private human acceptance without contacting any chat provider.
+
+## Unattended delivery and recovery
+
+The [delivery worker](kit/DELIVERY.md) was tested on the host Mac. Local Git 2.55.0 created a bare repository, real file trees, a two-parent merge commit and a lightweight tag. A simulated GitHub service supplied reviews, checks, ref operations and release receipts. No PR, branch, tag, deployment or release was created in a remote repository during these tests.
+
+| Trial | Result |
+| --- | --- |
+| Default behavior | A credential-free read of the public agent-maintainer PR list returned IDLE. The fake provider also produced a successful preview with zero writes. |
+| Normal path | The simulated service received one merge, one tag creation and one release creation across separate worker invocations. Git resolved the tag to the merged tree. Merge-only mode issued only the merge. |
+| Failure handling | A changed PR head, removed review, foreign author, unprotected branch, untrusted check app, missing check, cancelled CI and incomplete evidence prevented admission. Unexpected merge parents, a retargeted tag and a foreign release receipt stopped further progress. |
+| Lost responses | Each simulated write succeeded remotely and lost its response once. The restarted worker verified each effect by reading the service. Three distinct writes completed the sequence without duplicates. A crash before the first write reached HOLD after the simulated deadline. |
+| Assets | A pending asset delayed completion. A simulated uploaded asset with a size and SHA-256 receipt completed the run. A zero-byte asset stopped it. Binary contents were not downloaded. |
+| Real restart | A pinned, intentionally failing local check ran five times, stopped on SIGTERM and resumed for 150 more turns in approximately 171 seconds total. The final database had 155 attempts, one card, one check receipt and a passing SQLite integrity check. |
+| Simulated scheduler time | Over 8,000 turns across 30 simulated days, with every 97th turn failing, retained one scheduler state row. Separate tests exercised a real child timeout, persisted cooldown, missed heartbeat, credential isolation, pause and recovery. |
+| Host services | macOS `plutil -lint` accepted the generated LaunchAgent. The systemd template passed structural tests on macOS. Service registration, reboot and Linux runtime checks were NOT_RUN. |
+
+The first restart trial counted a wait for a persisted deadline as one of the requested turns. The revised scheduler counts actual attempts. The measured run above used that fix. The synthetic check's expected failure was a successful detection by the poller. No live model or chat provider was called for these trials.
+
+Reproduce the deterministic cases with `python3 -m unittest discover -s tests -p 'test_ship.py' -v` and the same command with `test_keeper.py`. These tests exercise the state machine and transport contract. Live GitHub writes, a real project's CI and credential permissions, package publication, deployment, host sleep and multi-day uptime remain unverified.

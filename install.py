@@ -10,7 +10,8 @@ ENTRIES = {"agents": "AGENTS.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md",
            "copilot": ".github/copilot-instructions.md"}
 KIT = ("CARD.md", "FLOW.md", "PROJECT.md", "LOOPS.md", "run.py", "CLI.md",
        ".gitignore", "LICENSE", "loop.py", "chat.py", "RUNTIME.md",
-       "desk.py", "channels.py", "coordination.py", "DESK.md")
+       "desk.py", "channels.py", "coordination.py", "DESK.md",
+       "forge.py", "ship.py", "keeper.py", "DELIVERY.md")
 
 
 # Only upgrade known, untouched releases.
@@ -27,8 +28,20 @@ PREVIOUS = {
 }
 
 
+REVISION_2F6BD13 = {
+    "LOOPS.md": "eff056f9eef4fb80d77b2e5cddd4d4159e5cc80b821e65e30a2b560a136a7caa",
+    "FLOW.md": "29f5737301d21d117d0a568a8385ea4c86586d73494156521238f58169a672b6",
+    "RUNTIME.md": "b676c90408b28f3121133c415d17746bceb10e06b0192803765707627901ca79",
+    "desk.py": "ccd46b461f7bb233b72cb51b628b34b5b9cb153bda28beda34334e70a27b2612",
+    "coordination.py": "7b4f248ff31e31c9c023955e513a4a9726b364cba6fe43f25018d0cb92e3f9a8",
+    "loop.py": "c88f14850a8c572b33041c64aa0b91d56611371fbb75fc274970636ff9d2c8f9",
+    "DESK.md": "9a25f6d85a27a9d8c3bdb1139f0be2eb1d12e3a0ff3854882a31472c318f26d0",
+}
+
+
 def original(data, name):
-    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == PREVIOUS.get(name)
+    digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+    return digest in (PREVIOUS.get(name), REVISION_2F6BD13.get(name))
 
 
 def checked(root, name):

@@ -360,6 +360,7 @@ def worker(db, cfg, folder, lanes, once):
 
 
 def main():
+    os.environ.pop("MAINTAINER_GITHUB_TOKEN", None)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action", choices=["example", "demo", "doctor", "identify", "listen", "worker", "inspect"]

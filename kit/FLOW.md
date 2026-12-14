@@ -22,6 +22,8 @@ Give a separate session or person the original requirements, full diff, candidat
 
 ACCEPTED records a review. Prepare release notes, risks, an observation window, stop criteria and a recovery plan. Check authorization separately for replies, push, merge, tags and production. Confirm the actual version and delivery receipt before closing. Stop expansion on regression. Recover within the approved plan or escalate.
 
+For unattended delivery, preauthorize a bounded policy outside the project. Pin the repository, protected base, trusted actors, check identities, permitted paths, volume and expiry. Recheck evidence before merging. Verify the resulting commit and its CI before publishing. Record intent before every write and reconcile ambiguous results before proceeding. Hold on mismatch. Verify expected release assets before declaring delivery complete.
+
 ## 4. Retrospective
 
 Inspect rework, rejected reviews, rollbacks and missed cases. Record the stable failure condition, evidence date in the project time zone and a test that catches it. Three distinct days with the same cause qualify a rule for consideration. Escalate severe incidents immediately. Only a maintainer can adopt a rule or change access.
