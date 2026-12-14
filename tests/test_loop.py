@@ -319,7 +319,13 @@ class Runtime(unittest.TestCase):
         alert = first["source"]["watch"]
         self.assertTrue(alert["new"])
         self.assertFalse(json.loads(subprocess.check_output(args))["source"]["watch"]["new"])
+        with loop.exclusive(target / ".maintainer/local", "sources"):
+            duplicate = subprocess.run(args, capture_output=True, timeout=5)
+            self.assertNotEqual(duplicate.returncode, 0)
+            self.assertIn(b"locked", duplicate.stderr)
         with loop.exclusive(target / ".maintainer/local"):
+            # A job claim leaves source collection available.
+            self.assertFalse(json.loads(subprocess.check_output(args))["source"]["watch"]["new"])
             self.assertEqual(len(json.loads(subprocess.check_output(cmd+["--show", alert["id"]]))), 1)
             status = json.loads(subprocess.check_output(cmd+["--status"]))
             self.assertEqual(status["cards"], {"INBOX": 1})

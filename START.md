@@ -13,7 +13,7 @@ Read existing and nested instructions. Inspect pending changes, build and test d
 - **Python 3.9 or newer.** From the workflow checkout, run `python3 install.py "/absolute/project" --entry auto`. Review the preview, then add `--apply`. Pick another [entry](ADAPTERS.md) when needed. Do not run concurrent installers.
 - **Manual installation.** Copy the contents of kit/ and the root LICENSE to the project's .maintainer/ directory. Append the [entry block](ENTRY.md) exactly once to the project instructions used by the host. Preserve existing content.
 
-The installer can upgrade untouched files from revision 2dc1042. It recognizes exact old contents, keeps customized nonempty PROJECT.md files and refuses conflicting managed files. Back up local changes and inspect the proposed updates first. Resolve conflicts manually. Keep credentials, global configuration, hooks, CI and permissions unchanged.
+The installer can upgrade untouched files from revisions 2dc1042 and 8ba3eff. It recognizes exact old contents, keeps customized nonempty PROJECT.md files and refuses conflicting managed files. Back up local changes and inspect the proposed updates first. Resolve conflicts manually. Keep credentials, global configuration, hooks, CI and permissions unchanged.
 
 ## Adapt and verify
 
@@ -22,6 +22,8 @@ Fill PROJECT.md with actual commands, evidence sources, allowed operations, revi
 From the target root run `python3 .maintainer/run.py doctor` and `python3 .maintainer/run.py demo`, or follow [the manual example](EXAMPLE.md). Triage one authorized real input without changing product behavior. Label synthetic data. Test host discovery in a fresh session if possible, otherwise mark it NOT_RUN. Read the final diff and check that previous instructions remain intact.
 
 Only when requested, use [RUNTIME.md](kit/RUNTIME.md) to configure a trusted plan outside the project. Start with a finite read-only trial. Review data sharing, commands, adapter permissions and limits before enabling a longer run. Installing files does not start a runner.
+
+For multi-agent operations, read [DESK.md](kit/DESK.md) and run `python3 .maintainer/desk.py demo`. Identify the analyst, checker, developer, code reviewer and human decision owner. Keep bots, automatic assignments and delivery off until explicitly authorized. Use the project's own approval requirements.
 
 ## Hand off
 

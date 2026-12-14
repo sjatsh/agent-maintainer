@@ -55,3 +55,29 @@ The latest candidate snapshot digest was `be446bd2765dda329e025d225b2f5594ffedf6
 ## What remains outside the runner
 
 Only the Codex adapter was tested with a live model. Chat Completions tests used simulated responses. Installation tests covered all four entry files. Automatic discovery outside Codex remains unverified. The portable instructions work as text. Actual discovery and execution depend on the host. The runner does not maintain a fleet, automatically authorize reports, repair arbitrary multi-file projects, merge changes, publish releases or verify a production rollout. A foreground loop needs a running host. A durable service requires a separately configured supervisor and a cost policy.
+
+## Multi-agent handoffs
+
+### What Magpie documents
+
+At [7d0aa4b](https://github.com/yetone/magpie/tree/7d0aa4bf59ecfcbd091fb647af635cca5a75f4c4), Magpie identifies [Discord as a feedback channel](https://github.com/yetone/magpie/blob/7d0aa4bf59ecfcbd091fb647af635cca5a75f4c4/README.md#community). Its [lessons](https://github.com/yetone/magpie/blob/7d0aa4bf59ecfcbd091fb647af635cca5a75f4c4/LESSONS.md#L4-L19) describe agent-led development and nightly review. Its [engineering standards](https://github.com/yetone/magpie/blob/7d0aa4bf59ecfcbd091fb647af635cca5a75f4c4/docs/code-standards.md#L168-L195) tie merge evidence to a reviewed commit and check the actual release.
+
+[An account of the author's October workflow](https://u1-lab.xiaoxia.io/yetone-loop-workflow/) describes concurrent work on GitHub and Discord, X feedback and periodic cleanup. The current repository limits who can open PRs. Treat the account as historical. We found no public confirmation that the team uses Feishu, Lark or Telegram to assign or approve engineering work. The shared queue, chat commands, roles and confirmation protocol here are our own design.
+
+### What we ran
+
+We installed the kit in fresh copies of the public revisions above. The source pollers, model processes and regression command ran directly on macOS. Chat inputs were simulated in memory. The delivery queue had no live sender. The final run exercised the following paths.
+
+| Trial | Observation |
+| --- | --- |
+| tank | A real GitHub scan collected issue 1. Two successive worker invocations with fresh Codex processes classified the report as a feature and agreed on that classification. A third invocation made no new assignment. One INBOX card remained. |
+| uint128 | A local watch detected the supplied failing Go regression. A simulated Feishu request and confirmation selected a locally pinned job. The developer proposed a patch while the source poller was still running. A subsequent worker did not execute the patch. |
+| Handoff | Telegram subscribed to queue changes. Feishu followed the ticket and Lark queried the intervening stage. Each project had one local ticket and eight unsent entries. The two source pollers exited with status 130 after intentional interrupts. |
+| Candidate identity | The final proposal had digest `b7ac009d0cf884a4724b8f38a0edd7fb3cff5bcb067320940cd5468f7d7dea49`. It stayed ACTIVE. The earlier Go verification in this report belongs to a different run. |
+| Provider checks | The installed Lark CLI 1.0.96 schemas matched the message and card fields. Both text and card send and reply commands passed `--dry-run`. The Telegram API, Lark long connection, actual card clicks and message delivery were NOT_RUN against live accounts. |
+
+An earlier title-only classification received an uncertain second opinion. An operator added evidence in the local trial, then two new calls agreed on the classification. The queue never promoted that result to a development job. We then separated classification review from patch review in the trusted prompt. A fresh scan and two new calls still produced a feature classification and a passing second opinion.
+
+The original poller held the job lock even between source scans. We reproduced that contention on 8ba3eff with a local check. With separate source and job locks, a developer could claim work during polling. A second source poller was rejected on both versions. An early test harness also missed an interrupt in a background process. Repeating the trial with explicit signal handling let both pollers stop cleanly. This was a short concurrency test. It does not establish unattended uptime, delivery reliability or automatic releases.
+
+Run `python3 kit/desk.py demo` and `python3 -m unittest discover -s tests -v` to reproduce the offline checks. The approval test uses a tiny local file and scripted model results. It exercises proposal, candidate testing, code review, retrospective, a changed evidence record and private human acceptance without contacting any chat provider.

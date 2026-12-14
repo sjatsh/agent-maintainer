@@ -84,9 +84,9 @@ def snapshot(root, files):
 
 
 @contextlib.contextmanager
-def exclusive(folder):
+def exclusive(folder, name="loop"):
     """An independent SQLite transaction releases its lock on process exit."""
-    path = folder / "loop.lock.sqlite"
+    path = folder / (name + ".lock.sqlite")
     check(not path.is_symlink(), "linked lock refused")
     lock = sqlite3.connect(path, timeout=0)
     try:
@@ -162,6 +162,10 @@ def ask(command, role, payload, timeout):
         "work": ('Propose a minimal correction. Return {"path":"...","old":"...",'
                  '"new":"...","reason":"..."}. Pick one allowed file. '
                  'old must be a unique exact substring. Preserve indentation and all tests.'),
+        "assessment": ('Review the classification and its assumptions only. Decide whether the report '
+                       'supports the category. Flag contradictions or missing facts. No code has been '
+                       'changed. A pass never authorizes development. '
+                       'Return {"verdict":"pass|fail|uncertain","reason":"..."}'),
         "review": ('Independently check the baseline, change, test evidence and counterexamples. '
                    'Return {"verdict":"pass|fail|uncertain","reason":"..."}'),
         "retro": ('Identify one missed invariant and a concrete test for recurrence. '
@@ -181,7 +185,7 @@ def ask(command, role, payload, timeout):
           and answer["reason"].strip(), "missing adapter reason")
     if role == "intake":
         check(answer.get("kind") in ("bug", "feature", "question", "unknown"), "invalid kind")
-    if role == "review":
+    if role in ("assessment", "review"):
         check(answer.get("verdict") in ("pass", "fail", "uncertain"), "invalid verdict")
     if role == "retro":
         check(valid_cause(answer.get("cause")), "invalid cause")
@@ -455,21 +459,26 @@ def show(db, key):
     return [dict(dict(r), result=json.loads(r["result"]) if r["result"] else None) for r in rows]
 
 
-def heartbeat(db, stage, detail=None, completed=False):
+def heartbeat(db, stage, detail=None, completed=False, slot=1):
     now = int(time.time())
     with db:
-        db.execute("""INSERT INTO heartbeat VALUES(1,?,?,?,?)
+        db.execute("""INSERT INTO heartbeat VALUES(?,?,?,?,?)
                       ON CONFLICT(slot) DO UPDATE SET updated=excluded.updated,
                       last_success=coalesce(excluded.last_success, heartbeat.last_success),
                       stage=excluded.stage, detail=excluded.detail""",
-                   (now, now if completed else None, stage, detail))
+                   (slot, now, now if completed else None, stage, detail))
 
 
 def status(db):
     """Report stored observations without claiming that the host is alive."""
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    beat = db.execute("SELECT updated,last_success,stage,detail FROM heartbeat").fetchone() \
-        if "heartbeat" in tables else None
+    beats = {}
+    if "heartbeat" in tables:
+        for row in db.execute("SELECT * FROM heartbeat ORDER BY updated DESC,slot"):
+            data = dict(row)
+            slot = data.pop("slot")
+            beats[{1:"sources", 2:"jobs", 3:"combined"}[slot]] = data
+    beat = next(iter(beats.values()), None)
     counts = dict(db.execute("SELECT state,count(*) FROM card GROUP BY state"))
     proposals = [dict(row) for row in db.execute("""
         SELECT cause,count(DISTINCT day) AS days FROM lesson GROUP BY cause
@@ -488,7 +497,7 @@ def status(db):
             AND NOT EXISTS (SELECT 1 FROM turn r WHERE r.id=t.id AND r.rev=t.rev
                             AND r.stage=t.stage || '-retry')
             ORDER BY t.rowid""")]
-    return dict(heartbeat=dict(beat) if beat else None, cards=counts, unverified=pending,
+    return dict(heartbeat=beat, runners=beats, cards=counts, unverified=pending,
                 incomplete=attention, rule_proposals=proposals)
 
 
@@ -520,7 +529,7 @@ def main():
             run.output(status(db) if args.status else show(db, args.show))
         return
     folder.mkdir(mode=0o700, exist_ok=True)
-    with exclusive(folder), contextlib.closing(run.connect(path)) as db:
+    with contextlib.ExitStack() as locks, contextlib.closing(run.connect(path)) as db:
         db.executescript(SCHEMA)
         check(args.plan and args.plan.is_file() and root not in args.plan.resolve().parents,
               "pass --plan with a trusted file outside the project")
@@ -542,10 +551,17 @@ def main():
             checked_plan(cfg["job"])
         check("classifier" not in cfg or "classification_limit" in cfg,
               "classification requires a lifetime classification_limit")
+        # A long-lived feed may sleep between polls while a desk job needs the writer.
+        # Mixed plans hold both locks, in a fixed order.
+        if {"github", "watch"} & set(cfg):
+            locks.enter_context(exclusive(folder, "sources"))
+        if {"job", "jobs"} & set(cfg):
+            locks.enter_context(exclusive(folder))
+        slot = int(bool({"github", "watch"} & set(cfg))) + 2 * int(bool({"job", "jobs"} & set(cfg)))
         count = failures = 0
         while args.cycles == 0 or count < args.cycles:
             count += 1
-            heartbeat(db, "running")
+            heartbeat(db, "running", slot=slot)
             try:
                 if args.retry:
                     result = step(db, root, cfg, args.timeout, args.retry)
@@ -553,15 +569,15 @@ def main():
                     result = cycle(db, root, cfg, args.timeout)
                 failures = 0
                 heartbeat(db, result["stage"], result.get("source", {}).get("watch", {}).get("status"),
-                          completed=True)
+                          completed=True, slot=slot)
             except OSError as exc:
                 failures += 1
-                heartbeat(db, "read-error", type(exc).__name__)
+                heartbeat(db, "read-error", type(exc).__name__, slot=slot)
                 if failures >= 2 or count == args.cycles:
                     raise
                 result = dict(stage="read-error", error=str(exc)[:200])
             except (Exception, KeyboardInterrupt) as exc:
-                heartbeat(db, "stopped", type(exc).__name__)
+                heartbeat(db, "stopped", type(exc).__name__, slot=slot)
                 raise
             run.output(dict(cycle=count, time=int(time.time()), **result))
             sys.stdout.flush()

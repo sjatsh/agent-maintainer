@@ -18,7 +18,7 @@ class Portability(unittest.TestCase):
                                         r"[\u3400-\u9fff\uf900-\ufaff]", str(path))
 
     def test_json_examples(self):
-        for name in ("ADAPTERS.md", "kit/RUNTIME.md"):
+        for name in ("ADAPTERS.md", "kit/RUNTIME.md", "kit/DESK.md"):
             for snippet in re.findall(r"```json\n(.*?)\n```", (ROOT / name).read_text(), re.S):
                 self.assertIsInstance(json.loads(snippet), (dict, list))
 

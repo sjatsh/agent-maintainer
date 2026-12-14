@@ -111,7 +111,7 @@ python3 .maintainer/loop.py --status
 
 This command opens the queue read-only and works while the runner holds the polling lock. It returns card counts, unverified proposal digests, current unfinished attempts and rule proposals based on at least three different dates. A proposal still needs a maintainer's decision.
 
-The heartbeat records the latest cycle stage, update time and last completed cycle in Unix seconds. A successful poll can detect a failing watch. In that case the detail field says FAIL. A stale running entry can also mean a process died. Check the host process and compare timestamps with the expected interval and command duration before intervening. Pausing between cycles or stopping the process leaves the last observation in place.
+The `runners` map preserves separate observations for source-only, job-only and combined processes. The top-level heartbeat shows the most recent observation. A heartbeat saved before upgrading from 8ba3eff appears under sources until replaced. The heartbeat records the latest cycle stage, update time and last completed cycle in Unix seconds. A successful poll can detect a failing watch. In that case the detail field says FAIL. A stale running entry can also mean a process died. Check the host process and compare timestamps with the expected interval and command duration before intervening. Pausing between cycles or stopping the process leaves the last observation in place.
 
 ## 6. Keep polling and recover
 
@@ -119,7 +119,7 @@ The heartbeat records the latest cycle stage, update time and last completed cyc
 python3 .maintainer/loop.py --plan /path/to/plan.json --cycles 0 --interval 3600
 ```
 
-The foreground process runs until stopped or an error exceeds its retry policy. Ctrl+C stops it. No daemon, boot service or cloud schedule is installed. A host scheduler can instead run the default single cycle repeatedly using the same persistent directory. The plan is read once per process. Restart after changing it. A second polling process in that directory fails to acquire the lock. Read-only inspection remains available.
+The foreground process runs until stopped or an error exceeds its retry policy. Ctrl+C stops it. No daemon, boot service or cloud schedule is installed. A host scheduler can instead run the default single cycle repeatedly using the same persistent directory. The plan is read once per process. Restart after changing it. A source-only plan and a job-only plan can run concurrently. Two source pollers or two job runners cannot share the same lock. A combined plan holds both locks, including during sleep. Use a source-only plan with the [team desk](DESK.md) to let its development worker claim the job lock. Stop old processes before upgrading. Read-only inspection remains available.
 
 - State lives in .maintainer/local/queue.sqlite. Back it up when stopped. Restrict access. The database contains logs, prompts' input excerpts and model outputs. No automatic expiry is configured.
 - A completed stage is reused on restart. A failed or interrupted job is marked STOPPED or left RUNNING in the turn journal. Inspect the receipt, confirm there are no live processes and reconcile side effects. A recorded attempt is never retried automatically. To start a new job revision, move the card to BLOCKED with the reason, return to READY, and pin the new revision in a fresh plan without approval. Active work belongs to local-loop. Failed intake stays available for manual triage.

@@ -9,11 +9,14 @@ SOURCE = Path(__file__).resolve().parent
 ENTRIES = {"agents": "AGENTS.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md",
            "copilot": ".github/copilot-instructions.md"}
 KIT = ("CARD.md", "FLOW.md", "PROJECT.md", "LOOPS.md", "run.py", "CLI.md",
-       ".gitignore", "LICENSE", "loop.py", "chat.py", "RUNTIME.md")
+       ".gitignore", "LICENSE", "loop.py", "chat.py", "RUNTIME.md",
+       "desk.py", "channels.py", "coordination.py", "DESK.md")
 
 
-# Only upgrade untouched files from the first public release.
+# Only upgrade known, untouched releases.
 PREVIOUS = {
+    "RUNTIME.md": "a4b28c3535ecc91a5b1b9bcc982293fc657f75fe44ac8c302eb73e70333ad6a6",
+    "loop.py": "83e60e7514fed6095c6ec0b89cf151db3799057f741e5f922da33b4724ab7910",
     "FLOW.md": "0b4c56fb2232c99dfe104035ed693db6bd377a2f16355eaa75e456d8a7d268d4",
     "CLI.md": "9ffb34d7ef4ec86a1cdbaf7c7d0325210070812b7805e8451b302d7d97770e3f",
     "LOOPS.md": "b8655ffb130920fd4df12f2c66cbed4d6736b90db819e985bac65155022adc8c",
