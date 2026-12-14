@@ -1,6 +1,6 @@
-# 修改与验证
+# Contributing
 
-只在 kit/ 维护流程正文。保持 Markdown 可单独阅读，工具依赖限 Python 3.9+ 标准库。任务状态、CLI、手工卡片与文档一起更新。示例使用虚构信息。禁止在 Issue、测试或更新日志中放置客户资料、令牌或真实私有日志。
+Edit the shared instructions in kit/. Keep the portable workflow readable without tools. Limit Python dependencies to the standard library on Python 3.9 or newer. Keep repository content and examples in English. Never include credentials, private source code or customer logs.
 
 ```sh
 python3 portable.py
@@ -8,6 +8,6 @@ python3 -m unittest discover -s tests -v
 git diff --check
 ```
 
-用一个全新的临时目标测试安装，检查预览没有写入、定制内容保留、冲突停止、无权限宿主能交接。再从干净副本运行 doctor 和 demo。调度、网络连接、真实模型调用和目标项目自身测试必须另外验证。
+Test preview and installation on a separate temporary project. Preserve local changes. Check that reinstallation is idempotent and conflicts fail before writes. Files are written individually. Inspect partial changes after an I/O failure.
 
-本项目仅提供维护流程和本地工具。安装不改变远程仓库、CI 权限和生产行为。重复运行安装器前先保存目标变更，安装期间避免多个写入者。写入按文件进行，磁盘故障后检查预览和原差异，确认部分结果后再重试。
+Use artificial inputs and fake model adapters for deterministic tests. Keep live GitHub, model, real project and delivery evidence separate. Do not publish trial data without permission. Describe expected side effects, commands, failures and gaps in your review.

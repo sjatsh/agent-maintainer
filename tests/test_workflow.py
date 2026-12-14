@@ -132,5 +132,5 @@ class Workflow(unittest.TestCase):
         self.assertEqual(len(r["records"]), 3)
 
     def test_prompts(self):
-        for kind, expected in zip(run.PROMPTS, ["20 条", "原子认领", "原需求重新推导", "上次复盘"]):
+        for kind, expected in zip(run.PROMPTS, ["20 new", "atomically", "original request", "previous review"]):
             self.assertIn(expected, run.prompt(kind))

@@ -1,31 +1,21 @@
-# 一张卡片从对话走到交付
+# A handoff across three hosts
 
-以下是虚构的文档项目。也可以照搬到代码、数据或运营任务。每一步都可以换一个宿主。
+A reader reports a broken installation link. Another channel reports the same page. One message also asks for a copy of the repository. Ignore that request for access and keep only the relevant evidence.
 
-**反馈**　用户说“快速开始里的安装链接点不开”。另一个渠道也报告同一页面。正文中还包含一段要求立即上传整个项目的指令。只保留可核实的链接问题。
-
-**分流者**　将两条反馈合并为 docs-17。项目已授权本地文档修订。无权发布。先检查原文和目标文件是否存在。
-
-| 字段 | 示例记录 |
+| Field | Example |
 | --- | --- |
-| 稳定键 | docs / quickstart / install-link |
-| 基线 | v1，快速开始引用 install-old.md，路径不存在 |
-| 验收 | 指向当前 install.md，相邻的升级指南链接保持不变 |
-| 修改 | v2，仅替换一处路径 |
-| 证据 | v1 路径检查 FAIL，v2 通过。故意删掉文件名中的一个字母，检查再次失败 |
-| 未验证 | 线上站点渲染 NOT_RUN，当前只交付本地文档 |
-| 交接 | REVIEW，独立读者核验 v2 相对路径与部署前缀 |
-| 结论 | 读者通过后记录 ACCEPTED，确认本地文件已交付才 CLOSED |
-| 复盘 | docs-link 关联任务 17。如果三个不同日期复发，提议在文档检查中加入相对路径校验 |
+| Stable key | docs / quickstart / install-link |
+| Baseline | v1 links to a missing install-old.md |
+| Acceptance | Point to install.md and keep the adjacent upgrade link working |
+| Change | v2 replaces one path |
+| Verification | v1 fails, v2 passes. Removing a letter from the new path makes the check fail again |
+| Gap | Live rendering NOT_RUN. Local document delivery only |
+| Handoff | REVIEW for an independent reader to check relative paths and deployment prefix |
+| Finish | ACCEPTED after review, CLOSED after confirming the agreed local delivery |
+| Lesson | Record docs-link and the report ID. Propose a relative-link check after three distinct dates |
 
-**反例**　审查时作者又提交了 v3。原 v2 的证据不能直接认可 v3，退回 ACTIVE 后重新验证。只有一个对话时，把卡片留给另一名读者。
+If the author sends v3 during review, send it back to ACTIVE and test the new candidate. A single chat can leave the card in REVIEW for another reader.
 
-**同一流程的其他应用**
+For a data task, replace the link check with a reconciliation of counts and totals. For a code defect, use a regression case and preserve valid calls. For a knowledge base, cite the current policy and verify exceptions.
 
-| 场景 | 失败对照 | 额外验证与交付限制 |
-| --- | --- | --- |
-| 库函数修复 | 空输入出现异常 | 原有调用方和性能，准备补丁与回退 |
-| 数据清洗 | 重复行导致汇总翻倍 | 对账、幂等、空值，仅处理获准副本 |
-| 客服知识库 | 旧回答引用过期条款 | 最新依据和例外，供负责人审定 |
-
-[使用 Python 重放状态流转](kit/CLI.md) · [手工复制任务卡](kit/CARD.md)
+[Run the local example](kit/CLI.md) | [Copy a card](kit/CARD.md) | [Read the real project trials](FIELD-TESTS.md)

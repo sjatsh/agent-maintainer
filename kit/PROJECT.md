@@ -1,23 +1,23 @@
-# 项目约定
+# Project agreement
 
-接入时以可核实的项目事实填写，未知项保留 UNKNOWN。已有项目规则和实际授权优先。
+Fill this in from project evidence. Keep unknowns explicit. Project rules and actual permissions take precedence.
 
-| 项目 | 当前值 |
+| Question | Current answer |
 | --- | --- |
-| 名称、目标与工作区边界 | UNKNOWN |
-| 维护者、规则路径、禁止操作 | UNKNOWN |
-| 入口、模块、依赖及受影响用户 | UNKNOWN |
-| 基线与版本标识方式 | UNKNOWN |
-| 验证命令或人工验收步骤及依据 | UNKNOWN |
-| 允许的输入源和隐私范围 | 当前用户明确提供的内容 |
-| 可自动处理的低风险类别 | 无，仅分流 |
-| 需升级给人的高风险类别 | 权限、隐私、资金、删除、兼容性、生产和不可逆操作 |
-| 允许的写入、分支和并行策略 | 仅明确授权的范围 |
-| 独立审查者和交付条件 | UNKNOWN |
-| 发布渠道、监测、停止阈值和恢复负责人 | UNKNOWN |
-| 调度、时区、每轮时间与费用上限 | 未启用 |
-| 模板来源仓库与提交号 | UNKNOWN |
+| What is the project and which workspace owns it? | UNKNOWN |
+| Who owns the work and which instructions apply? | UNKNOWN |
+| Which entry points, consumers and dependencies matter? | UNKNOWN |
+| What identifies the baseline? | UNKNOWN |
+| Which tests or manual checks establish the result? | UNKNOWN |
+| Which sources are allowed? | Only material supplied by the user |
+| What may run on its own? | Intake only, when requested |
+| What requires escalation? | Access, privacy, money, deletion, compatibility, production and irreversible actions |
+| Which paths, branches and parallel changes are allowed? | Only explicitly authorized work |
+| Who reviews and what qualifies for delivery? | UNKNOWN |
+| What are the stop conditions, recovery steps and owner? | UNKNOWN |
+| Schedule, time zone and cost budget | Disabled |
+| Workflow source and revision | UNKNOWN |
 
-## 已采纳规则
+## Accepted lessons
 
-每条附上适用范围、反例、验证方法、证据和批准日期。候选项先记录在复盘中。
+Record scope, counterexample, test, evidence, approval date and retirement condition. Keep proposals separate until approved.

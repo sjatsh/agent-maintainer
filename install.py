@@ -1,5 +1,6 @@
 """Install project-local files after preview. Python 3.9+, standard library."""
 import argparse
+import hashlib
 import os
 import tempfile
 from pathlib import Path
@@ -8,7 +9,23 @@ SOURCE = Path(__file__).resolve().parent
 ENTRIES = {"agents": "AGENTS.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md",
            "copilot": ".github/copilot-instructions.md"}
 KIT = ("CARD.md", "FLOW.md", "PROJECT.md", "LOOPS.md", "run.py", "CLI.md",
-       ".gitignore", "LICENSE")
+       ".gitignore", "LICENSE", "loop.py", "chat.py", "RUNTIME.md")
+
+
+# Only upgrade untouched files from the first public release.
+PREVIOUS = {
+    "FLOW.md": "0b4c56fb2232c99dfe104035ed693db6bd377a2f16355eaa75e456d8a7d268d4",
+    "CLI.md": "9ffb34d7ef4ec86a1cdbaf7c7d0325210070812b7805e8451b302d7d97770e3f",
+    "LOOPS.md": "b8655ffb130920fd4df12f2c66cbed4d6736b90db819e985bac65155022adc8c",
+    "CARD.md": "e0e70d4f1fc4ec087feea03d72842197c2360f58de8ece89ec44bcc23fc86a8d",
+    "PROJECT.md": "6023d99e24039e0bcd4eb37501e1200f54abc4bab1864d11d31cb1db71a8a0b7",
+    "run.py": "8711950998cd21888ea1c84b229880f92170231ca52be82921a7e8428d6f470e",
+    "ENTRY.md": "b8ddcfd7e9e9a7fd2d0408b6096330f4bec97625619e3ac815f9538e406e9fdd",
+}
+
+
+def original(data, name):
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == PREVIOUS.get(name)
 
 
 def checked(root, name):
@@ -44,7 +61,9 @@ def plan(root, entries):
         if not p.exists():
             changes.append((p, None, data))
         elif p.read_bytes() != data:
-            if name == "PROJECT.md" and "# 项目约定" in p.read_text(encoding="utf-8"):
+            if original(p.read_bytes(), name):
+                changes.append((p, p.read_bytes(), data))
+            elif name == "PROJECT.md" and p.stat().st_size > 0:
                 print("KEEP", p.relative_to(root))
             else:
                 raise ValueError(f"conflict; compare and merge manually: {p}")
@@ -55,11 +74,19 @@ def plan(root, entries):
         prev = p.read_bytes() if p.exists() else None
         raw = prev or b""
         content = raw.decode("utf-8").replace("\r\n", "\n")
+        nl = "\r\n" if b"\r\n" in raw else "\n"
         if "<!-- agent-maintainer:" in content:
+            start, end = block.splitlines()[0], block.splitlines()[-1]
+            if content.count("<!-- agent-maintainer:") == 2 and start in content and end in content:
+                first = raw.index(start.encode())
+                last = raw.index(end.encode()) + len(end)
+                if original(raw[first:last] + b"\n", "ENTRY.md"):
+                    replacement = block.replace("\n", nl).encode()
+                    changes.append((p, raw, raw[:first] + replacement + raw[last:]))
+                    continue
             if block not in content or content.count("<!-- agent-maintainer:") != 2:
                 raise ValueError(f"modified or duplicate markers: {name}")
             continue
-        nl = "\r\n" if b"\r\n" in raw else "\n"
         more = (nl * 2 if raw else "") + block.replace("\n", nl) + nl
         changes.append((p, prev, raw + more.encode()))
     return changes
@@ -68,7 +95,8 @@ def plan(root, entries):
 def install(root, entries, apply):
     changes = plan(root, entries)
     for p, prev, data in changes:
-        print("ADD" if prev is None else "APPEND", p.relative_to(root))
+        print("ADD" if prev is None else ("APPEND" if data.startswith(prev) else "UPDATE"),
+              p.relative_to(root))
         if not apply:
             continue
         p.parent.mkdir(parents=True, exist_ok=True)

@@ -107,14 +107,14 @@ def prompt(kind):
     if len(instructions) != len(PROMPTS):
         raise ValueError("unexpected LOOPS.md format")
     return "\n".join([read("PROJECT"), read("FLOW"), read("CARD"),
-                      instructions[PROMPTS.index(kind)], read("LOOPS").split("## 运行约定")[-1]])
+                      instructions[PROMPTS.index(kind)], read("LOOPS").split("## Operating limits")[-1]])
 
 
 def demo():
     with tempfile.TemporaryDirectory() as tmp:
         db = connect(Path(tmp) / "example.sqlite")
         try:
-            output(add(db, "doc-1", "错链演练 / simulated"))
+            output(add(db, "doc-1", "Broken link / simulated"))
             for rev, (state, actor, note, version) in enumerate([
                 ("READY", "lead", "example only", ""),
                 ("ACTIVE", "writer", "claim", ""),

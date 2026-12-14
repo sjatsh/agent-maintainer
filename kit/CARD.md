@@ -1,17 +1,17 @@
-# 交接卡 · 一项任务一张
+# Handoff card
 
-复制本页，保留稳定 ID。可存放在团队已批准的任务系统、文档或本地记录里。记录引用和脱敏摘要，避免原始日志与凭据。
+Use one stable ID per issue. Store redacted evidence references in the approved project system. Keep raw logs and credentials out of the card.
 
-- ID / 去重键 / 来源与时间 / 版本号：
-- 状态 / 负责人 / 优先级 / 风险 / 授权依据：
-- 用户可见问题 / 最小复现 / 预期与禁止出现的行为：
-- 基线 / 输入样本 / 相关调用方或读者：
-- 最小改动 / 不变范围 / 候选版本或摘要：
-- 对照证据 / 验证命令、环境、实际结果、日志引用：
-- 失败与边界用例 / 未验证项和影响：
-- 审查者 / 审查的确切版本 / 结论与剩余风险：
-- 交付授权 / 发布记录 / 观察指标 / 停止条件 / 恢复办法：
-- 复盘键 / 证据日期 / 应补的测试或规则：
-- 下一位接手者 / 下一步 / 阻塞与解除条件：
+- ID, deduplication key, source, time, revision
+- State, owner, priority, risk, authorization
+- Symptom, minimal reproduction, expected and forbidden outcomes
+- Baseline, input, affected callers or readers
+- Smallest change, preserved behavior, candidate digest
+- Checks, environment, actual outputs, evidence references
+- Failure and boundary cases, gaps and consequences
+- Independent reviewer, exact version reviewed, result and remaining risks
+- Delivery approval, receipt, observation window, stop conditions, recovery
+- Lesson key, dates, regression test or proposed rule
+- Next owner, next action, blocker and how to clear it
 
-检查结果统一用 PASS、FAIL、NOT_RUN、BLOCKED、NOT_APPLICABLE。后者需理由。任务状态见 FLOW.md。
+Use PASS, FAIL, NOT_RUN, BLOCKED or NOT_APPLICABLE with a reason for individual checks. Follow FLOW.md for task states.
